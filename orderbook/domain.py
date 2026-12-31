@@ -1,3 +1,12 @@
+"""
+Domain models and validation rules for the limit order book.
+
+Defines order characteristics, validity instructions, cancellation
+reasons and order-specific validation rules.
+
+Prices are represented as integer ticks and monetary values in CHF centimes to avoid
+floating-point precision errors.
+"""
 import dataclasses
 import datetime
 from enum import Enum
@@ -91,7 +100,7 @@ class Order:
 
     def _check_expiry(self) -> None:
         if self.validity is Validity.GTD and self.expiry is None:
-            raise InvalidOrderError("A GTD error needs an expiry date")
+            raise InvalidOrderError("A GTD order needs an expiry date")
         if self.validity is not Validity.GTD and self.expiry is not None:
             raise InvalidOrderError("Only a GTD order can have an expiry date")
 
