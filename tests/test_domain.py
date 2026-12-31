@@ -79,5 +79,44 @@ def test_fak_is_alias_for_ioc():
     """Verify that FAK is alias for IOC."""
     assert domain.Validity.FAK is domain.Validity.IOC
 
+
 # Cases of invalid orders and part of the error message that we expect
 # Checking the message proves the order was rejected for the right reason
+INVALID_ORDERS = [
+    (dict(quantity=0), "Quantity must be above 0"),
+    (dict(quantity=-5), "Quantity must be above 0"),
+    (dict(quantity=10, price=0), "Price must be above 0"),
+    (dict(quantity=300, price=7500, visible=0), "Visible quantity must be above 0"),
+    (dict(quantity=10, trigger=0), "Trigger price must be above 0"),
+    (dict(quantity=10, price=7500, validity=GTD), "A GTD error needs an expiry date"),
+    (dict(quantity=10, price=7500, expiry=EXPIRY), "Only a GTD order can have an expiry date"),
+    (dict(quantity=300, visible=100), "An iceberg order needs a limit price"),
+    (
+        dict(quantity=300, price=7500, visible=100, validity=IOC),
+        "An iceberg order cannot be IOC or FOK",
+    ),
+    (
+        dict(quantity=300, price=7500, visible=100, validity=FOK),
+        "An iceberg order cannot be IOC or FOK",
+    ),
+    (dict(quantity=300, price=7500, visible=300), "Visible quantity must be smaller than the total quantity"),
+    (dict(quantity=99, price=5000, visible=10), "An iceberg order must be worth at least CHF 10,000"),
+    (
+        dict(quantity=10, trigger=7498, validity=IOC),
+        "A stop order cannot be IOC or FOK",
+    ),
+    (
+        dict(quantity=10, trigger=7498, validity=FOK),
+        "A stop order cannot be IOC or FOK",
+    ),
+    (
+        dict(quantity=300, price=7500, visible=100, trigger=7498),
+        "A stop order cannot be an iceberg",
+    ),
+]
+
+
+@pytest.mark.parametrize("details, message", INVALID_ORDERS)  # a test for each case in INVALID_ORDERS
+def test_invalid_order_is_rejected(details, message):
+    with pytest.raises(domain.InvalidOrderError, match=message):
+        domain.Order(id=1, side=BUY, **details)
