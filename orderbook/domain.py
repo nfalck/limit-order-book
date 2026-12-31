@@ -2,6 +2,10 @@ import dataclasses
 import datetime
 from enum import Enum
 
+# To have integers comparing exactly, instead of floats
+TICK_IN_CENTIMES = 2
+MIN_ICEBERG_NOTIONAL_IN_CENTIMES = 1_000_000
+
 
 # To set fixed allowed values and reduce risk of inconsistent strings
 class Side(Enum):
@@ -112,6 +116,10 @@ class Order:
         if self.visible >= self.quantity:
             raise InvalidOrderError("Visible quantity must be smaller than the total quantity")
 
+        notional_in_centimes = self.quantity * self.price * TICK_IN_CENTIMES
+        if notional_in_centimes < MIN_ICEBERG_NOTIONAL_IN_CENTIMES:
+            raise InvalidOrderError("An iceberg order must be worth at least CHF 10,000")
+
     @property
     def is_stop(self) -> bool:
         """Whether the order waits for a trigger price."""
@@ -122,5 +130,3 @@ class Order:
             raise InvalidOrderError("A stop order cannot be IOC or FOK")
         if self.is_iceberg:
             raise InvalidOrderError("A stop order cannot be an iceberg")
-
-
