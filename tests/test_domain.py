@@ -88,7 +88,7 @@ INVALID_ORDERS = [
     (dict(quantity=10, price=0), "Price must be above 0"),
     (dict(quantity=300, price=7500, visible=0), "Visible quantity must be above 0"),
     (dict(quantity=10, trigger=0), "Trigger price must be above 0"),
-    (dict(quantity=10, price=7500, validity=GTD), "A GTD error needs an expiry date"),
+    (dict(quantity=10, price=7500, validity=GTD), "A GTD order needs an expiry date"),
     (dict(quantity=10, price=7500, expiry=EXPIRY), "Only a GTD order can have an expiry date"),
     (dict(quantity=300, visible=100), "An iceberg order needs a limit price"),
     (
